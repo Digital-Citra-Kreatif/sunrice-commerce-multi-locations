@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Commerce\Contracts\Inventory;
 use Sunrice\Commerce\Inventory\Actions\AdjustStock;
@@ -116,4 +117,12 @@ it('lowers the default location first, then the others, when stock is set lower'
     app(AdjustStock::class)->handle($this->mug->fresh(), 3, set: true, reason: 'correction');
 
     expect(stockAt($this->mug))->toBe(['GDG' => 0, 'TKO' => 3])->and($this->mug->fresh()->stock_quantity)->toBe(3);
+});
+
+it('creates the variant history index within the MySQL identifier limit', function () {
+    $index = collect(Schema::getIndexes('commerce_location_movements'))
+        ->firstWhere('columns', ['variant_id', 'location_id', 'created_at']);
+
+    expect($index)->not->toBeNull();
+    expect(strlen($index['name']))->toBeLessThanOrEqual(64);
 });

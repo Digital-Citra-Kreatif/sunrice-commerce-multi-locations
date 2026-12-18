@@ -57,7 +57,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('note', 500)->nullable();
             $table->timestamp('created_at')->nullable();
-            $table->index(['variant_id', 'location_id', 'created_at']);
+            $table->index(['variant_id', 'location_id', 'created_at'], 'commerce_location_variant_history');
             $table->index(['reference_type', 'reference_id']);
         });
 
