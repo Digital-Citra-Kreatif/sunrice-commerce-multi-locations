@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Shorten the movement history index name so new MySQL and MariaDB installations can complete the migration. Existing indexes need no changes.
 ## 0.1.0 (2026-11-21)
 
 Needs Sunrice Commerce 0.4 (`sunrice/commerce` `^0.4`) and Sunrice 0.8.
