@@ -28,7 +28,8 @@ it('takes a pickup order at the pickup location', function () {
 
     $order = placeOrder(cartWith($this->mug, 2), pickupInput($this->shop));
 
-    expect($order->meta('pickup.code'))->toBe('TKO')
+    expect($order->user_id)->not->toBeNull()->toBe(auth('account')->id())
+        ->and($order->meta('pickup.code'))->toBe('TKO')
         ->and(stockAt($this->mug))->toBe(['GDG' => 6, 'TKO' => 2]);
 });
 
