@@ -2,8 +2,12 @@
 
 ## Unreleased
 
-- Require Commerce `^0.6.149` with Sunrice Account. Upgrade stores using Rental
-  to its 0.2 series at the same time.
+## 0.2.0 (2026-12-19)
+
+- Require Commerce `^0.6.149` and register Sunrice Account before Commerce.
+  Commerce 0.4 is no longer supported.
+- Stores using Rental 0.1 should stay on Multi-Locations 0.1 until a compatible
+  Rental release is available.
 
 ## 0.1.1 (2026-12-19)
 
