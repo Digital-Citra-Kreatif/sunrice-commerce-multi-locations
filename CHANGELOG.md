@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Require Commerce `^0.6.149` with Sunrice Account. Upgrade stores using Rental
+  to its 0.2 series at the same time.
+
 ## 0.1.1 (2026-12-19)
 
 - Shorten the movement history index name so new MySQL and MariaDB installations can complete the migration. Existing indexes need no changes.

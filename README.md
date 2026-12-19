@@ -18,15 +18,18 @@ warehouses, shops and pickup points.
 
 ## Install
 
+Version 0.2 requires Commerce `^0.6.149` with Sunrice Account. If the store also
+uses Rental, upgrade it to 0.2 in the same Composer update.
+
 ```bash
-composer require sunrice/commerce-multi-locations
+composer require sunrice/commerce-multi-locations:^0.2
 php artisan migrate
 ```
 
 Add the plugin after the store in your panel provider:
 
 ```php
-$panel->plugin(CmsPlugin::make())->plugin(CommercePlugin::make())->plugin(MultiLocationsPlugin::make());
+$panel->plugin(CmsPlugin::make())->plugin(AccountPlugin::make())->plugin(CommercePlugin::make())->plugin(MultiLocationsPlugin::make());
 ```
 
 Then add your locations in **Locations → Locations** (the first one is the default) and put the stock

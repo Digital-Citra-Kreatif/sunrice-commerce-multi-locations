@@ -120,6 +120,11 @@ function submitCheckout(Cart $cart, array $input = []): TestResponse
 {
     app()->forgetScopedInstances();
     $input = checkoutInput($input);
+    $user = User::query()->firstOrCreate(
+        ['email' => mb_strtolower($input['email'])],
+        ['name' => $input['name'], 'password' => 'secret-pass', 'email_verified_at' => now()],
+    );
+    auth('account')->setUser($user);
     $hash = CartView::for($cart->fresh(), CheckoutData::fromCart($cart->fresh())->merge($input)->context())->state->hash();
 
     return test()->post('/checkout', [...$input, 'action' => 'place', 'totals_hash' => $hash]);

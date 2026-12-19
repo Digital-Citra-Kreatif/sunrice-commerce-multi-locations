@@ -14,7 +14,7 @@ use Sunrice\CommerceMultiLocations\Admin\StockResource;
 /**
  * The locations screens, added after the store in the app's panel provider:
  *
- *     $panel->plugin(CmsPlugin::make())->plugin(CommercePlugin::make())->plugin(MultiLocationsPlugin::make());
+ *     $panel->plugin(CmsPlugin::make())->plugin(AccountPlugin::make())->plugin(CommercePlugin::make())->plugin(MultiLocationsPlugin::make());
  *
  * Locations → Locations, Stock and Movements (permissions
  * locations.locations.*, locations.stock.*, locations.movements.*).
