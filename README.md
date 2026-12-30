@@ -32,7 +32,10 @@ Add the plugin after the store in your panel provider:
 $panel->plugin(CmsPlugin::make())->plugin(AccountPlugin::make())->plugin(CommercePlugin::make())->plugin(MultiLocationsPlugin::make());
 ```
 
-Then add your locations in **Locations → Locations** (the first one is the default) and put the stock
+The panel serves the package's page from `public/`: run `php artisan sunrice:assets` after installing and
+after every update.
+
+Then add your locations in **Shop → Locations** (the first one is the default) and put the stock
 you already have there:
 
 ```bash
@@ -40,7 +43,8 @@ php artisan locations:place-stock
 ```
 
 Stock changed without a location (the product editor, **Shop → Inventory**, a CSV import) is made
-at the default location. Change it per location in **Locations → Stock** (Adjust, Transfer).
+at the default location. Change it per location in **Shop → Stock at
+locations** (Adjust stock, Transfer stock); **Shop → Stock movements** lists every change.
 
 The module can be switched off in Settings → Store → Features (*Locations*); stock is then counted for
 the whole store again.
@@ -56,7 +60,7 @@ the whole store again.
 
 ## Permissions
 
-`locations.locations.*`, `locations.stock.view` / `.update` (Adjust and Transfer) and
+`locations.locations.*`, `locations.stock.view` / `.update` (Adjust stock and Transfer stock) and
 `locations.movements.view`.
 
 ## For extensions
@@ -82,6 +86,13 @@ composer install
 composer test
 composer lint
 composer analyse
+```
+
+The page of one stock item is React (`resources/js`), built to `dist/`, which is committed:
+
+```bash
+npm ci
+npm run build
 ```
 
 `sunrice/commerce` (and Sunrice) come from Packagist. To work against a local checkout of

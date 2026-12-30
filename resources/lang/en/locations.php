@@ -17,6 +17,7 @@ return [
         'not_tracked' => 'Stock isn\'t tracked for this variant: switch on "Track stock" in the product first.',
         'not_enough' => ':location has only :available.',
         'same_location' => 'Choose another location.',
+        'at_least_one' => 'Move at least 1.',
         'below_zero' => 'Stock can\'t be set below 0.',
     ],
 ];

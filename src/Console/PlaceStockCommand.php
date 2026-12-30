@@ -24,7 +24,7 @@ class PlaceStockCommand extends Command
     {
         $default = $locations->default();
         if ($default === null) {
-            $this->error('Add a location first (Locations → Locations).');
+            $this->error('Add a location first (Shop → Locations).');
 
             return self::FAILURE;
         }

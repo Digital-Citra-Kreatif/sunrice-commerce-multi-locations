@@ -1,0 +1,19 @@
+/*
+ * Shop → Stock at locations → one item: layout only. Colours are the panel's CSS variables.
+ */
+.locations-page { display: flex; flex-direction: column; gap: 1.5rem; max-width: 64rem; }
+/* Names beside their values, under each other on a phone. */
+.locations-facts { display: grid; gap: 0.75rem; font-size: 0.875rem; }
+.locations-facts > div { display: grid; gap: 0 1.5rem; }
+.locations-facts dt { color: var(--muted-foreground); }
+.locations-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.locations-movements { overflow: hidden; padding-bottom: 0; }
+.locations-movements .locations-note { white-space: normal; overflow-wrap: anywhere; }
+.locations-movements .locations-empty { height: 6rem; text-align: center; color: var(--muted-foreground); }
+.locations-link { font-weight: 500; text-underline-offset: 4px; }
+.locations-link:hover { text-decoration: underline; }
+.locations-form { display: grid; gap: 1rem; }
+.locations-field { display: grid; gap: 0.5rem; }
+.locations-error { font-size: 0.875rem; color: var(--destructive); }
+.locations-required { color: var(--destructive); }
+@media (width >= 40rem) { .locations-facts > div { grid-template-columns: 12rem 1fr; } }

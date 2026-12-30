@@ -16,11 +16,12 @@ use Sunrice\Admin\Resources\Resource;
 use Sunrice\Admin\Resources\Tables\ActionFailed;
 use Sunrice\Admin\Resources\Tables\Column;
 use Sunrice\Admin\Resources\Tables\Table;
+use Sunrice\Commerce\Admin\ShopNavigation;
 use Sunrice\CommerceMultiLocations\DeletionGuards;
 use Sunrice\CommerceMultiLocations\Locations;
 use Sunrice\CommerceMultiLocations\Models\Location;
 
-/** Locations → Locations: warehouses, shops and pickup points (permissions locations.locations.*). */
+/** Shop → Locations: warehouses, shops and pickup points (permissions locations.locations.*). */
 final class LocationResource extends Resource
 {
     protected static string $model = Location::class;
@@ -42,7 +43,7 @@ final class LocationResource extends Resource
 
     public static function navigationGroup(): string
     {
-        return 'Locations';
+        return ShopNavigation::GROUP;
     }
 
     public static function navigationIcon(): string
@@ -50,9 +51,10 @@ final class LocationResource extends Resource
         return 'warehouse';
     }
 
+    /** Set up once, so by the store settings (+8) rather than between the daily pages. */
     public static function navigationSort(): int
     {
-        return 10;
+        return ShopNavigation::SORT + 7;
     }
 
     /** @return Builder<Model> */
@@ -71,7 +73,7 @@ final class LocationResource extends Resource
                 Toggle::make('ships_from')->label('Ships deliveries')->default(true)->help('Couriers collect deliveries here.'),
                 Toggle::make('pickup')->label('Customers pick up here')->default(false)->help('Offered by the Local pickup shipping method.'),
                 Toggle::make('active')->default(true)->help('Inactive locations are not offered for pickup or used for deliveries; their stock still counts.'),
-                NumberInput::make('sort_order')->label('Order')->integer()->min(0)->default(0)->help('Stock is taken from the first location that has it.'),
+                NumberInput::make('sort_order')->label('Position')->integer()->min(0)->default(0)->help('Stock is taken from the first location that has it.'),
             ]),
             Section::make('Address')->columns(2)->schema([
                 Textarea::make('address')->rows(3)->maxLength(500)->span(2)->help('Where couriers collect and customers pick up.'),
@@ -92,7 +94,7 @@ final class LocationResource extends Resource
                 Column::make('name')->searchable()->sortable(),
                 Column::make('code')->searchable()->sortable(),
                 Column::make('stock_total')->label('Stock')->format(fn ($v) => (string) (int) $v),
-                Column::make('ships_from')->label('Ships')->boolean(),
+                Column::make('ships_from')->label('Ships deliveries')->boolean(),
                 Column::make('pickup')->label('Pickup')->boolean(),
                 Column::make('active')->boolean(),
             ])

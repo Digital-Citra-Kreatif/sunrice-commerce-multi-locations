@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+Needs Admin `^0.8.32`. After updating, run `php artisan sunrice:assets`. There are no migrations.
+
+- The screens, the health check and the module's description are in Indonesian too.
+- Stock at locations (it was called Stock), Stock movements (Movements) and Locations are in the Shop
+  menu, not in a group of their own. Addresses and permissions stay the same.
+- An item in Stock at locations has a page to read, with Adjust stock and Transfer stock as its buttons
+  and its latest movements. There is no Save over nothing to change. Who may only see stock can open
+  it too, without the buttons.
+- Stock movements show the order's number or the note in one column, with Open order, instead of a class name and an id. Times are
+  on the store's clock, written as in the rest of the panel, also in the CSV export. The reasons say
+  what happened: Order placed, Customer return, Stock transfer.
+- The order of locations is called Position.
+
 ## 0.2.0 (2026-12-19)
 
 - Require Commerce `^0.6.149` and register Sunrice Account before Commerce.

@@ -19,7 +19,7 @@ class AdjustLocationStock
     public function handle(Location $location, Variant $variant, int $quantity, bool $set = false, string $reason = 'manual', ?string $note = null, ?int $userId = null): Variant
     {
         if (! in_array($reason, AdjustStock::REASONS, true)) {
-            throw ValidationException::withMessages(['reason' => 'Choose a reason.']);
+            throw ValidationException::withMessages(['reason' => __('Choose a reason.')]);
         }
         if (! $variant->track_stock) {
             throw ValidationException::withMessages(['quantity' => __('commerce-multi-locations::locations.stock.not_tracked')]);
