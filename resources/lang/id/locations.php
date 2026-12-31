@@ -17,6 +17,7 @@ return [
         'not_tracked' => 'Stok varian ini tidak dihitung: nyalakan "Lacak stok" di produk dulu.',
         'not_enough' => 'Di :location hanya ada :available.',
         'same_location' => 'Pilih lokasi lain.',
+        'at_least_one' => 'Pindahkan minimal 1.',
         'below_zero' => 'Stok tidak bisa kurang dari 0.',
     ],
 ];

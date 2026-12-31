@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Sunrice\Cms\Actions\Entries\CreateEntry;
 use Sunrice\Cms\Actions\Entries\PublishEntry;
@@ -141,6 +142,18 @@ function actingAsSuperAdmin(): User
 {
     $user = User::query()->create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => bcrypt('password')]);
     $user->assignRole(Role::findOrCreate((string) config('sunrice-admin.super_admin_role', 'super-admin'), 'web'));
+    test()->actingAs($user, 'web');
+
+    return $user;
+}
+
+/** Someone of the staff with only these permissions. */
+function actingAsStaff(string ...$permissions): User
+{
+    $user = User::query()->create(['name' => 'Staff', 'email' => Str::random(8).'@example.com', 'password' => bcrypt('password')]);
+    foreach (['sunrice.access', ...$permissions] as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
     test()->actingAs($user, 'web');
 
     return $user;

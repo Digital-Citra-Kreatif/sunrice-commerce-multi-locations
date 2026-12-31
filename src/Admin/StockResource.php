@@ -18,23 +18,28 @@ use Sunrice\Admin\Resources\Tables\ActionFailed;
 use Sunrice\Admin\Resources\Tables\Column;
 use Sunrice\Admin\Resources\Tables\Filter;
 use Sunrice\Admin\Resources\Tables\Table;
-use Sunrice\Admin\Support\Card;
+use Sunrice\Commerce\Admin\ShopNavigation;
 use Sunrice\Commerce\Inventory\Actions\AdjustStock;
 use Sunrice\CommerceMultiLocations\Actions\AdjustLocationStock;
 use Sunrice\CommerceMultiLocations\Actions\TransferStock;
 use Sunrice\CommerceMultiLocations\Locations;
 use Sunrice\CommerceMultiLocations\Models\Location;
 use Sunrice\CommerceMultiLocations\Models\LocationStock;
-use Sunrice\CommerceMultiLocations\Models\Movement;
 
 /**
- * Locations → Stock: how many of each variant every location has, with
- * Adjust (receive, count, write off) and Transfer (to another location).
+ * Shop → Stock at locations: how many of each variant every location has,
+ * with Adjust (receive, count, write off) and Transfer (to another location),
+ * in the list and on the page of one item (StockController), which is to read.
  * Rows appear with a variant's first stock at a location; stock from before
  * locations goes to the default one (php artisan locations:place-stock).
  */
 final class StockResource extends Resource
 {
+    public const ADJUST_MODES = ['add' => 'Add or remove (+/−)', 'set' => 'Set to (a count)'];
+
+    /** Why staff change stock by hand (Commerce's AdjustStock::REASONS). */
+    public const ADJUST_REASONS = ['manual' => 'Received or written off', 'correction' => 'Stock count', 'refund' => 'Customer return', 'import' => 'Import'];
+
     protected static string $model = LocationStock::class;
 
     public static function key(): string
@@ -42,9 +47,10 @@ final class StockResource extends Resource
         return 'stock';
     }
 
+    /** Not only "Stock": Commerce's Inventory, which counts the whole store, is called that in Indonesian. */
     public static function label(): string
     {
-        return 'Stock';
+        return 'Stock at locations';
     }
 
     public static function singularLabel(): string
@@ -54,7 +60,7 @@ final class StockResource extends Resource
 
     public static function navigationGroup(): string
     {
-        return 'Locations';
+        return ShopNavigation::GROUP;
     }
 
     public static function navigationIcon(): string
@@ -62,9 +68,10 @@ final class StockResource extends Resource
         return 'boxes';
     }
 
+    /** Right after Products, whose submenu has Inventory. */
     public static function navigationSort(): int
     {
-        return 20;
+        return ShopNavigation::SORT + 2;
     }
 
     /** @return Builder<Model> */
@@ -73,10 +80,22 @@ final class StockResource extends Resource
         return parent::query()->with(['location', 'variant']);
     }
 
-    /** Stock changes only through Adjust and Transfer, so the movements add up (the edit page shows the history). */
+    /** Stock changes only through Adjust and Transfer, so the movements add up: there is no form to save. */
     public static function can(Authorizable $user, string $ability, ?Model $record = null): bool
     {
-        return ! in_array($ability, ['create', 'delete'], true);
+        return ! in_array($ability, ['create', 'update', 'delete'], true);
+    }
+
+    /** Whether the user may adjust and transfer. */
+    public static function mayUpdate(Authorizable $user): bool
+    {
+        return $user->can('locations.stock.update');
+    }
+
+    /** The item's own page. */
+    public static function recordUrl(Model $record): string
+    {
+        return route('sunrice.admin.locations.stock.edit', $record->getKey());
     }
 
     public static function form(Form $form): Form
@@ -87,20 +106,6 @@ final class StockResource extends Resource
     public static function title(Model $record): string
     {
         return $record instanceof LocationStock ? trim(($record->variant->sku ?? '').' · '.($record->location->name ?? ''), ' ·') : parent::title($record);
-    }
-
-    public static function aside(Model $record, Authorizable $user): array
-    {
-        /** @var LocationStock $record */
-        $movements = $record->movements()->limit(20)->get();
-
-        return [
-            Card::make('Stock')->rows(['At '.$record->location->name => (string) $record->quantity]),
-            Card::make('Movements')->list('Latest', $movements->map(fn (Movement $m) => [
-                'label' => ($m->delta > 0 ? '+' : '').$m->delta.' → '.$m->quantity_after,
-                'meta' => trim((MovementResource::REASONS[$m->reason] ?? $m->reason).($m->note ? ": {$m->note}" : '')), 'at' => $m->created_at,
-            ]), empty: 'No changes yet.'),
-        ];
     }
 
     public static function table(Table $table): Table
@@ -118,11 +123,11 @@ final class StockResource extends Resource
                 Filter::make('location_id')->label('Location')->options($locations),
             ])
             ->actions([
-                Action::make('adjust')->label('Adjust')
+                self::action('adjust', 'Adjust stock')
                     ->form(
-                        Select::make('mode')->options(['add' => 'Add or remove (+/−)', 'set' => 'Set to (a count)'])->required()->default('add'),
+                        Select::make('mode')->label('Stock change')->options(self::ADJUST_MODES)->required()->default('add'),
                         NumberInput::make('quantity')->integer()->required(),
-                        Select::make('reason')->options(['manual' => 'Received or written off', 'correction' => 'Stock count', 'refund' => 'Returned by a customer', 'import' => 'Import'])->required()->default('manual'),
+                        Select::make('reason')->options(self::ADJUST_REASONS)->required()->default('manual'),
                         Textarea::make('note')->label('Note (optional)')->maxLength(500),
                     )
                     ->handle(function (Model $row, array $input): string {
@@ -137,11 +142,11 @@ final class StockResource extends Resource
                         return __('commerce-multi-locations::locations.stock.adjusted', ['item' => $row->variant->sku ?: $row->variant->title, 'location' => $row->location->name,
                             'quantity' => (int) LocationStock::query()->whereKey($row->id)->value('quantity')]);
                     }),
-                Action::make('transfer')->label('Transfer')
+                self::action('transfer', 'Transfer stock')
                     ->form(
                         Select::make('to')->label('To location')->options($locations)->required(),
                         NumberInput::make('quantity')->integer()->min(1)->required(),
-                        Textarea::make('note')->label('Why (optional)')->maxLength(500),
+                        Textarea::make('note')->label('Reason (optional)')->maxLength(500),
                     )
                     ->handle(function (Model $row, array $input): string {
                         /** @var LocationStock $row */
@@ -159,5 +164,11 @@ final class StockResource extends Resource
             ->defaultSort('id')
             ->perPage(50)
             ->exportable();
+    }
+
+    /** There is no form to edit, so the actions need seeing the item and the permission to change stock. */
+    private static function action(string $key, string $label): Action
+    {
+        return Action::make($key)->label($label)->ability('view')->authorize(fn (Authorizable $user) => self::mayUpdate($user));
     }
 }

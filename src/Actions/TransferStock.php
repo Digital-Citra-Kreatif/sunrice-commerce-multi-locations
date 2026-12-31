@@ -26,7 +26,7 @@ class TransferStock
             throw ValidationException::withMessages(['to' => __('commerce-multi-locations::locations.stock.same_location')]);
         }
         if ($quantity < 1) {
-            throw ValidationException::withMessages(['quantity' => 'Move at least 1.']);
+            throw ValidationException::withMessages(['quantity' => __('commerce-multi-locations::locations.stock.at_least_one')]);
         }
         try {
             $transfer = $this->inventory->transfer($variant, $from, $to, $quantity, $userId, $note);
