@@ -29,11 +29,11 @@ class LocationsHealthCheck implements HealthCheck
         }
         $locations = app(Locations::class);
         if ($locations->active()->isEmpty()) {
-            return HealthResult::warning(__('No active location: stock is counted for the whole store and deliveries leave from the store address.'), __('Add your warehouses and shops in Shop → Locations.'));
+            return HealthResult::warning(__('No active location: stock is counted for the whole store and deliveries leave from the store address.'), __('Add your warehouses and shops in Shop → Products → Locations.'));
         }
         $unplaced = $locations->shipping()->filter(fn (Location $l) => blank($l->postal_code) && blank($l->village_code) && ($l->latitude === null || $l->longitude === null));
         if ($unplaced->isNotEmpty()) {
-            return HealthResult::error(__('Couriers can\'t quote from :locations: no postal code or map point.', ['locations' => $unplaced->pluck('name')->implode(', ')]), __('Add the postal code (or the map point) in Shop → Locations.'));
+            return HealthResult::error(__('Couriers can\'t quote from :locations: no postal code or map point.', ['locations' => $unplaced->pluck('name')->implode(', ')]), __('Add the postal code (or the map point) in Shop → Products → Locations.'));
         }
         $mismatched = DB::table('commerce_variants as v')->where('v.track_stock', true)
             ->whereExists(fn ($q) => $q->from('commerce_location_stock as s')->whereColumn('s.variant_id', 'v.id'))

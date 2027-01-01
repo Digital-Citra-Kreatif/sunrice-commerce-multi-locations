@@ -27,7 +27,7 @@ use Sunrice\CommerceMultiLocations\Models\Location;
 use Sunrice\CommerceMultiLocations\Models\LocationStock;
 
 /**
- * Shop → Stock at locations: how many of each variant every location has,
+ * Shop → Products → Stock at locations: how many of each variant every location has,
  * with Adjust (receive, count, write off) and Transfer (to another location),
  * in the list and on the page of one item (StockController), which is to read.
  * Rows appear with a variant's first stock at a location; stock from before
@@ -63,15 +63,20 @@ final class StockResource extends Resource
         return ShopNavigation::GROUP;
     }
 
+    public static function navigationParent(): string
+    {
+        return 'commerce-products';
+    }
+
     public static function navigationIcon(): string
     {
         return 'boxes';
     }
 
-    /** Right after Products, whose submenu has Inventory. */
+    /** Admin sorts ties by label: Inventory, Stock at locations, Stock movements. */
     public static function navigationSort(): int
     {
-        return ShopNavigation::SORT + 2;
+        return ShopNavigation::SORT + 9;
     }
 
     /** @return Builder<Model> */

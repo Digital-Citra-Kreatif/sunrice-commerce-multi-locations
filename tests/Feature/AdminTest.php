@@ -17,6 +17,7 @@ beforeEach(function () {
 
 it('lists and edits locations', function () {
     $this->get('/admin/locations/locations')->assertOk();
+    $this->get('/admin/locations/locations/create')->assertOk();
     $this->get("/admin/locations/locations/{$this->shop->id}/edit")->assertOk();
 });
 
@@ -49,18 +50,46 @@ it('reports locations that couriers cannot quote from', function () {
     expect($result->status)->toBe('error')->and($result->message)->toContain('Gudang');
 });
 
-it('sends staff to the menu the locations are in', function () {
-    $menu = collect(app(Panel::class)->navigationFor(auth()->user()))->firstWhere('group', 'Shop')['items'];
-    $labels = array_column($menu, 'label');
-    $products = array_search('Products', $labels, true);
+it('lists the three pages once beside Inventory in Products', function () {
+    $items = collect(app(Panel::class)->navigationFor(auth()->user()))->firstWhere('group', 'Shop')['items'];
+    $children = collect($items)->firstWhere('key', 'commerce-products')['children'];
+    $urls = array_column($children, 'url');
 
-    // Beside Products, whose submenu has Inventory; the locations themselves by the store settings.
-    expect(array_slice($labels, $products + 1, 2))->toBe(['Stock at locations', 'Stock movements'])
-        ->and(array_search('Locations', $labels, true))->toBe(array_search('Store settings', $labels, true) - 1);
+    expect(array_slice($urls, array_search('commerce/inventory', $urls, true), 4))
+        ->toBe(['commerce/inventory', 'locations/stock', 'locations/movements', 'locations/locations'])
+        ->and(collect($items)->pluck('url')->filter(fn ($url) => str_starts_with($url, 'locations/')))->toBeEmpty();
+});
 
+it('keeps only permitted pages reachable with or without Products', function (bool $products, array $pages) {
+    $permissions = array_map(fn ($page) => "locations.{$page}.view", $pages);
+    if ($products) {
+        $permissions[] = 'cms.entries.products.view';
+    }
+    $user = actingAsStaff(...$permissions);
+    $items = collect(app(Panel::class)->navigationFor($user))->firstWhere('group', 'Shop')['items'] ?? [];
+    $parent = collect($items)->firstWhere('key', 'commerce-products');
+    $links = fn ($items) => collect($items)->pluck('url')->filter(fn ($url) => str_starts_with($url, 'locations/'))->values()->all();
+    $expected = array_map(fn ($page) => "locations/{$page}", $pages);
+
+    expect($parent !== null)->toBe($products)
+        ->and($links($items))->toBe($products ? [] : $expected)
+        ->and($links($parent['children'] ?? []))->toBe($products ? $expected : []);
+    foreach (['stock', 'movements', 'locations'] as $page) {
+        $this->get("/admin/locations/{$page}")->assertStatus(in_array($page, $pages, true) ? 200 : 403);
+    }
+    $this->get('/admin/locations/locations/create')->assertForbidden();
+    $this->get("/admin/locations/locations/{$this->shop->id}/edit")->assertForbidden();
+})->with([
+    [true, ['stock', 'locations']],
+    [false, ['stock', 'movements', 'locations']],
+    [false, ['movements']],
+    [false, []],
+]);
+
+it('points to Locations in Products when there are no active locations', function () {
     Location::query()->update(['active' => false]);
     app()->forgetScopedInstances();
-    expect(app(LocationsHealthCheck::class)->run()->fix)->toContain('Shop → Locations');
+    expect(app(LocationsHealthCheck::class)->run()->fix)->toContain('Shop → Products → Locations');
 });
 
 it('shows a movement by its order number, reason and time on the store\'s clock', function () {

@@ -19,7 +19,7 @@ use Sunrice\Commerce\Support\StoreTime;
 use Sunrice\CommerceMultiLocations\Locations;
 use Sunrice\CommerceMultiLocations\Models\Movement;
 
-/** Shop → Stock movements: every change of a location's stock, read-only. */
+/** Shop → Products → Stock movements: every change of a location's stock, read-only. */
 final class MovementResource extends Resource
 {
     public const REASONS = ['order' => 'Order placed', 'order_edit' => 'Order edited', 'cancel' => 'Order cancelled', 'refund' => 'Customer return', 'manual' => 'Manual adjustment',
@@ -47,12 +47,16 @@ final class MovementResource extends Resource
         return ShopNavigation::GROUP;
     }
 
+    public static function navigationParent(): string
+    {
+        return 'commerce-products';
+    }
+
     public static function navigationIcon(): string
     {
         return 'history';
     }
 
-    /** After Products, whose submenu has Inventory, and Stock at locations (the same place: then by name). */
     public static function navigationSort(): int
     {
         return StockResource::navigationSort();
