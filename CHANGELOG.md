@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 (2027-01-01)
 
 - Stock at locations, Stock movements and Locations now sit beside Inventory in Shop → Products.
   Staff without access to Products still see their permitted links directly under Shop.
