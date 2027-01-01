@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Stock at locations, Stock movements and Locations now sit beside Inventory in Shop → Products.
+  Staff without access to Products still see their permitted links directly under Shop.
+  URLs and permissions are unchanged. Requires Admin `^0.8.34`.
+
 ## 0.2.1 (2026-12-31)
 
 Needs Admin `^0.8.32`. After updating, run `php artisan sunrice:assets`. There are no migrations.

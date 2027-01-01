@@ -21,7 +21,7 @@ use Sunrice\CommerceMultiLocations\DeletionGuards;
 use Sunrice\CommerceMultiLocations\Locations;
 use Sunrice\CommerceMultiLocations\Models\Location;
 
-/** Shop → Locations: warehouses, shops and pickup points (permissions locations.locations.*). */
+/** Shop → Products → Locations: warehouses, shops and pickup points (permissions locations.locations.*). */
 final class LocationResource extends Resource
 {
     protected static string $model = Location::class;
@@ -46,15 +46,19 @@ final class LocationResource extends Resource
         return ShopNavigation::GROUP;
     }
 
+    public static function navigationParent(): string
+    {
+        return 'commerce-products';
+    }
+
     public static function navigationIcon(): string
     {
         return 'warehouse';
     }
 
-    /** Set up once, so by the store settings (+8) rather than between the daily pages. */
     public static function navigationSort(): int
     {
-        return ShopNavigation::SORT + 7;
+        return StockResource::navigationSort() + 1;
     }
 
     /** @return Builder<Model> */

@@ -1,5 +1,5 @@
 /*
- * Shop → Stock at locations → one item: layout only. Colours are the panel's CSS variables.
+ * Shop → Products → Stock at locations → one item: layout only. Colours are the panel's CSS variables.
  */
 .locations-page { display: flex; flex-direction: column; gap: 1.5rem; max-width: 64rem; }
 /* Names beside their values, under each other on a phone. */

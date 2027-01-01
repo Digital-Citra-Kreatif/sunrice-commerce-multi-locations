@@ -18,7 +18,7 @@ warehouses, shops and pickup points.
 
 ## Install
 
-Version 0.2 requires Commerce `^0.6.149` with Sunrice Account. If the store also
+This version requires Admin `^0.8.34` and Commerce `^0.6.149` with Sunrice Account. If the store also
 uses Rental, upgrade it to 0.2 in the same Composer update.
 
 ```bash
@@ -35,16 +35,18 @@ $panel->plugin(CmsPlugin::make())->plugin(AccountPlugin::make())->plugin(Commerc
 The panel serves the package's page from `public/`: run `php artisan sunrice:assets` after installing and
 after every update.
 
-Then add your locations in **Shop → Locations** (the first one is the default) and put the stock
+Then add your locations in **Shop → Products → Locations** (the first one is the default) and put the stock
 you already have there:
 
 ```bash
 php artisan locations:place-stock
 ```
 
-Stock changed without a location (the product editor, **Shop → Inventory**, a CSV import) is made
-at the default location. Change it per location in **Shop → Stock at
-locations** (Adjust stock, Transfer stock); **Shop → Stock movements** lists every change.
+Stock changes in the product editor, **Shop → Products → Inventory** or a CSV import apply to
+the default location. Under **Shop → Products**, use **Stock at locations** to adjust or transfer
+stock and **Stock movements** to see every change.
+
+Staff without access to Products still see the location pages they can open directly under **Shop**.
 
 The module can be switched off in Settings → Store → Features (*Locations*); stock is then counted for
 the whole store again.

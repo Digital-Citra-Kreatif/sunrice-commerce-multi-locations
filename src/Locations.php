@@ -7,7 +7,7 @@ namespace Sunrice\CommerceMultiLocations;
 use Illuminate\Support\Collection;
 use Sunrice\CommerceMultiLocations\Models\Location;
 
-/** The store's locations, in their order (Shop → Locations), read once per request. */
+/** The store's locations, in their order (Shop → Products → Locations), read once per request. */
 class Locations
 {
     /** @var Collection<int, Location>|null */

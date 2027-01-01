@@ -11,7 +11,7 @@ use Sunrice\Commerce\Shipping\Types\LocalPickup;
 use Sunrice\CommerceMultiLocations\Locations;
 
 /**
- * Local pickup at the store's locations (Shop → Locations, marked for
+ * Local pickup at the store's locations (Shop → Products → Locations, marked for
  * pickup): one rate per location, its id in the rate meta, so the order
  * takes its stock there. Without such locations, the method's own list
  * (core's local pickup).
@@ -26,7 +26,7 @@ class LocationPickup extends LocalPickup
             }
             unset($field['required']);
             $field['config']['min'] = 0;
-            $field['instructions'] = 'Leave empty to offer the locations marked for pickup (Shop → Locations).';
+            $field['instructions'] = 'Leave empty to offer the locations marked for pickup (Shop → Products → Locations).';
 
             return $field;
         }, parent::settingsSchema());

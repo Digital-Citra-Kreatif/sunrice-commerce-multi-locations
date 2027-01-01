@@ -82,5 +82,5 @@ it('says the screens and the health check in the language of the panel', functio
     Location::query()->update(['active' => false]);
     app()->forgetScopedInstances();
     app()->setLocale('id');
-    expect(app(LocationsHealthCheck::class)->run()->fix)->toBe('Tambahkan gudang dan toko Anda di Toko → Lokasi.');
+    expect(app(LocationsHealthCheck::class)->run()->fix)->toBe('Tambahkan gudang dan toko Anda di Toko → Produk → Lokasi.');
 });

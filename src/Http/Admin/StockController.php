@@ -17,7 +17,7 @@ use Sunrice\CommerceMultiLocations\Models\LocationStock;
 use Sunrice\CommerceMultiLocations\Models\Movement;
 
 /**
- * Shop → Stock at locations → one item: what the location has of it and its
+ * Shop → Products → Stock at locations → one item: what the location has of it and its
  * latest movements, to read. The buttons run the actions of StockResource,
  * as its list does.
  */
